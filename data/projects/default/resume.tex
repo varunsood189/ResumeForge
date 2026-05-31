@@ -1,0 +1,137 @@
+%%%%%%%%%%%%%%%%%
+% Varun Sood Resume - AltaCV template
+%%%%%%%%%%%%%%%%
+
+\documentclass[10pt,a4paper,withhyper]{altacv}
+
+\geometry{left=1.25cm,right=1.25cm,top=1.5cm,bottom=1.5cm,columnsep=1.2cm}
+
+\usepackage{paracol}
+
+\iftutex
+  \setmainfont{Roboto Slab}
+  \setsansfont{Lato}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage[rm]{roboto}
+  \usepackage[defaultsans]{lato}
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+
+\definecolor{SlateGrey}{HTML}{2E2E2E}
+\definecolor{LightGrey}{HTML}{666666}
+\definecolor{DarkPastelRed}{HTML}{450808}
+\definecolor{PastelRed}{HTML}{8F0D0D}
+\definecolor{GoldenEarth}{HTML}{E7D192}
+\colorlet{name}{black}
+\colorlet{tagline}{PastelRed}
+\colorlet{heading}{DarkPastelRed}
+\colorlet{headingrule}{GoldenEarth}
+\colorlet{subheading}{PastelRed}
+\colorlet{accent}{PastelRed}
+\colorlet{emphasis}{SlateGrey}
+\colorlet{body}{LightGrey}
+
+\renewcommand{\namefont}{\Huge\rmfamily\bfseries}
+\renewcommand{\personalinfofont}{\footnotesize}
+\renewcommand{\cvsectionfont}{\LARGE\rmfamily\bfseries}
+\renewcommand{\cvsubsectionfont}{\large\bfseries}
+
+\renewcommand{\cvItemMarker}{{\small\textbullet}}
+\renewcommand{\cvRatingMarker}{\faCircle}
+
+\input{pubs-num.cfg}
+\addbibresource{sample.bib}
+
+\begin{document}
+\name{Varun Sood}
+\tagline{Machine Learning Engineer | Deep Learning \& Computer Vision}
+
+\personalinfo{%
+  \email{varun.sood@email.com}
+  \phone{+91-9876543210}
+  \location{Bangalore, India}
+  \linkedin{varun-sood}
+  \github{varunsood}
+}
+
+\makecvheader
+
+\columnratio{0.6}
+
+\begin{paracol}{2}
+\cvsection{Experience}
+
+\cvevent{Senior ML Engineer}{Tech Company}{Jan 2022 -- Present}{Bangalore, India}
+\begin{itemize}
+\item Designed and deployed deep learning models for production computer vision pipelines
+\item Led a team of 4 engineers building real-time inference systems serving 1M+ requests/day
+\item Reduced model latency by 40\% through quantization and TensorRT optimization
+\end{itemize}
+
+\divider
+
+\cvevent{ML Engineer}{AI Startup}{Jun 2019 -- Dec 2021}{Bangalore, India}
+\begin{itemize}
+\item Built end-to-end NLP and CV solutions using PyTorch and TensorFlow
+\item Implemented MLOps pipelines with Docker, Kubernetes, and MLflow
+\item Published research on transfer learning for low-resource domains
+\end{itemize}
+
+\divider
+
+\cvevent{Research Intern}{University Lab}{May 2018 -- Aug 2018}{Delhi, India}
+\begin{itemize}
+\item Researched neural architecture search for efficient mobile models
+\item Co-authored a paper presented at a national ML conference
+\end{itemize}
+
+\switchcolumn
+
+\cvsection{Strengths \& Skills}
+
+\cvtag{Python}
+\cvtag{C++}
+\cvtag{PyTorch}
+\cvtag{TensorFlow}
+\cvtag{Keras}
+\cvtag{OpenCV}
+\cvtag{Docker}
+\cvtag{Kubernetes}
+\cvtag{MLOps}
+\cvtag{Computer Vision}
+\cvtag{NLP}
+\cvtag{Deep Learning}
+
+\medskip
+
+\cvsection{M.Tech. Thesis Project}
+
+\cvevent{Efficient Neural Networks for Edge Devices}{IIT Delhi}{2017 -- 2019}{}
+Developed novel pruning and distillation techniques achieving 10x speedup on mobile GPUs while maintaining 95\% accuracy on ImageNet classification tasks.
+
+\medskip
+
+\cvsection{Certification}
+
+\cvevent{Deep Learning Specialization}{Coursera / deeplearning.ai}{}{}
+\divider
+\cvevent{TensorFlow Developer Certificate}{Google}{}{}
+\divider
+\cvevent{AWS Certified Machine Learning}{Amazon Web Services}{}{}
+
+\medskip
+
+\cvsection{Education}
+
+\cvevent{M.Tech. in Computer Science}{IIT Delhi}{2017 -- 2019}{}
+Thesis: Efficient Neural Network Architectures for Edge Computing
+
+\divider
+
+\cvevent{B.Tech. in Computer Science}{NIT Trichy}{2013 -- 2017}{}
+CGPA: 9.2/10
+
+\end{paracol}
+
+\end{document}

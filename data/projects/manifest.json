@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "id": "default",
+      "name": "Varun Sood Resume",
+      "mainFile": "resume.tex",
+      "createdAt": 1780215994825,
+      "updatedAt": 1780215994825
+    }
+  ]
+}

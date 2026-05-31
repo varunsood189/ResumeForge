@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  urlcolor=blue!70!black,
+  pdftitle={LaTeX Resume Compiler --- Project Documentation},
+  pdfauthor={Varun Sood}
+}
+
+\definecolor{codebg}{HTML}{F5F5F5}
+\definecolor{accent}{HTML}{098842}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framerule=0.4pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small LaTeX Resume Compiler}
+\fancyhead[R]{\small Project Documentation}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+
+\title{\textbf{LaTeX Resume Compiler}\\[0.4em]
+\large Technical Documentation and User Guide}
+\author{Varun Sood}
+\date{May 2026 \quad|\quad Version 0.1.0}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+\textbf{LaTeX Resume Compiler} is a self-hosted, Overleaf-inspired web application for writing and building LaTeX resumes locally. It combines a Monaco code editor, multi-file project management, Docker-based TeX Live compilation, and live PDF preview. This document describes the system purpose, architecture, features, installation, usage, API, and operational considerations.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------
+\section{Introduction}
+%----------------------------------------------------------------------
+
+\subsection{Purpose}
+
+Cloud LaTeX platforms are convenient but may require uploading personal documents to third-party servers. This project provides a \textbf{local-first} workflow for educational and personal use (see \texttt{LICENSE}).
+
+\begin{itemize}[noitemsep]
+  \item Edit \texttt{.tex}, \texttt{.cls}, \texttt{.bib}, and image assets in the browser.
+  \item Compile PDFs using \textbf{TeX Live} inside an isolated Docker container.
+  \item Preview output side-by-side with source code.
+  \item Manage \textbf{multiple resume projects} on disk without cloud dependency.
+\end{itemize}
+
+\subsection{Target users}
+
+\begin{itemize}[noitemsep]
+  \item Job seekers maintaining CVs in LaTeX (AltaCV template).
+  \item Developers who prefer local tooling and reproducible builds.
+  \item Anyone who wants a split-pane LaTeX editor running locally.
+\end{itemize}
+
+\subsection{Default template}
+
+The application ships with the \textbf{AltaCV} class (\texttt{altacv.cls}) and a sample resume \texttt{varun.tex}. AltaCV is maintained by LianTze Lim and distributed under LPPL~1.3c. New projects are seeded from the \texttt{template/} directory.
+
+%----------------------------------------------------------------------
+\section{System architecture}
+%----------------------------------------------------------------------
+
+\subsection{High-level design}
+
+The system has four layers:
+
+\begin{enumerate}
+  \item \textbf{Presentation} --- React client components (Next.js App Router).
+  \item \textbf{Application API} --- Next.js route handlers on Node.js.
+  \item \textbf{Compilation engine} --- \texttt{latexmk} invoked via Docker.
+  \item \textbf{Persistence} --- filesystem under \texttt{data/projects/}.
+\end{enumerate}
+
+\subsection{Component diagram}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{
+\small
+\textbf{Browser:} FileTree, FileOutline, LatexEditor (Monaco), PdfPreview (PDF.js)\\
+$\downarrow$ Zustand store (\texttt{lib/store.ts})\\
+\textbf{API:} \texttt{/api/projects}, \texttt{/api/projects/[id]}, \texttt{/api/compile}\\
+$\downarrow$\\
+\textbf{Docker:} \texttt{resume-texlive:latest} $\rightarrow$ \texttt{latexmk -pdf}\\
+$\downarrow$\\
+\textbf{Disk:} \texttt{data/projects/<id>/} + \texttt{manifest.json}
+}}
+\end{center}
+
+\subsection{Technology stack}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} \\
+\midrule
+Framework & Next.js 14, React 18, TypeScript 5 \\
+Editor & Monaco Editor (\texttt{@monaco-editor/react}) \\
+PDF viewer & react-pdf / PDF.js \\
+Layout & react-resizable-panels \\
+State & Zustand with persist middleware \\
+Styling & Tailwind CSS \\
+Compilation & latexmk, TeX Live (Docker) \\
+\bottomrule
+\end{tabular}
+\caption{Technology stack}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{User interface}
+%----------------------------------------------------------------------
+
+\subsection{Three-pane layout}
+
+\begin{description}[style=nextline, leftmargin=2.2cm]
+  \item[Left pane] File tree (create, upload, rename, delete) and document outline parsed from \verb|\cvsection| and \verb|\cvevent| commands.
+  \item[Center pane] LaTeX source editor with syntax highlighting, line numbers, and built-in find/replace.
+  \item[Right pane] PDF preview with zoom, page navigation, compile controls, and download button.
+\end{description}
+
+Panels are resizable by dragging dividers.
+
+\subsection{Header controls}
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Project switcher} --- dropdown to list, create, rename, switch, and delete projects.
+  \item \textbf{Save} --- immediate persist to server disk.
+  \item \textbf{Download PDF} --- saves as \texttt{Resume\_varun\_sood.pdf} (configurable).
+  \item \textbf{Save status} --- indicates saving, saved time, or error with retry.
+\end{itemize}
+
+\subsection{Compile workflow}
+
+\begin{enumerate}
+  \item User clicks \textbf{Compile} or presses Ctrl+Enter (Cmd+Enter on macOS).
+  \item Client POSTs all project files to \texttt{/api/compile}.
+  \item Server writes a temporary directory and runs Docker + latexmk.
+  \item PDF (base64) and log return to the client; PDF.js renders the preview.
+\end{enumerate}
+
+Optional \textbf{auto-compile} triggers rebuild 1.5 seconds after the last keystroke.
+
+%----------------------------------------------------------------------
+\section{Multi-project support}
+%----------------------------------------------------------------------
+
+\subsection{Project registry}
+
+Projects are registered in \texttt{data/projects/manifest.json}:
+
+\begin{lstlisting}
+{
+  "projects": [
+    {
+      "id": "default",
+      "name": "Varun Sood Resume",
+      "mainFile": "varun.tex",
+      "createdAt": 1780215994825,
+      "updatedAt": 1780215994825
+    }
+  ]
+}
+\end{lstlisting}
+
+\subsection{Operations}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{3.2cm}p{8.5cm}@{}}
+\toprule
+\textbf{Action} & \textbf{Behaviour} \\
+\midrule
+Create & Copies \texttt{template/} to new \texttt{data/projects/<id>/} \\
+Switch & Saves current project, loads selected project, recompiles \\
+Rename & Updates manifest display name \\
+Delete & Removes folder and manifest entry (minimum one project) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{Persistence model}
+%----------------------------------------------------------------------
+
+\begin{itemize}
+  \item \textbf{Server disk} --- authoritative store for all LaTeX project files; auto-save after edits (debounced 1.5\,s).
+  \item \textbf{Browser localStorage} --- stores active project ID and compile preferences (key: \texttt{latex-resume-project}).
+  \item \textbf{PDF preview} --- not persisted; regenerated on compile.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{Compilation engine}
+%----------------------------------------------------------------------
+
+\subsection{Docker image}
+
+Image name: \texttt{resume-texlive:latest}, built from \texttt{docker/Dockerfile.texlive} (base: \texttt{texlive/texlive}).
+
+\subsection{Build command}
+
+\begin{lstlisting}
+docker run --rm -v <workdir>:/project -w /project \
+  resume-texlive:latest latexmk -pdf \
+  -interaction=nonstopmode -output-directory=/project varun.tex
+\end{lstlisting}
+
+\subsection{Safety limits}
+
+\begin{itemize}[noitemsep]
+  \item Maximum 50 files per compile request.
+  \item Maximum 5\,MB total project size.
+  \item 120 second compile timeout.
+  \item Temporary directories removed after each build.
+\end{itemize}
+
+\subsection{Error reporting}
+
+The server parses the \texttt{.log} file for lines beginning with \texttt{!} and extracts line numbers from \texttt{l.NNN} markers. Errors appear in the UI banner and optional log panel.
+
+%----------------------------------------------------------------------
+\section{REST API reference}
+%----------------------------------------------------------------------
+
+\subsection{Compile}
+
+\textbf{POST /api/compile}
+
+Request body: \texttt{mainFile}, \texttt{files} (map of path $\rightarrow$ content/binary flag), \texttt{options}.
+
+Response: \texttt{success}, \texttt{pdf} (base64), \texttt{log}, \texttt{errors[]}.
+
+\subsection{Projects}
+
+\begin{longtable}{@{}p{2.8cm}p{2cm}p{7.5cm}@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Method} & \textbf{Description} \\
+\midrule
+\endhead
+/api/projects & GET & List all projects \\
+/api/projects & POST & Create project (\texttt{\{ name \}}) \\
+/api/projects/[id] & GET & Load files and metadata \\
+/api/projects/[id] & POST & Save files \\
+/api/projects/[id] & PATCH & Rename (\texttt{\{ name \}}) \\
+/api/projects/[id] & DELETE & Delete project \\
+\bottomrule
+\end{longtable}
+
+%----------------------------------------------------------------------
+\section{Installation and deployment}
+%----------------------------------------------------------------------
+
+\subsection{Development}
+
+\begin{lstlisting}
+npm install
+docker compose build texlive
+npm run dev
+# Open http://localhost:3000
+\end{lstlisting}
+
+\subsection{Production}
+
+\begin{lstlisting}
+npm run build
+npm start
+\end{lstlisting}
+
+Ensure Docker is available on the host for compilation.
+
+\subsection{Useful npm scripts}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Script} & \textbf{Purpose} \\
+\midrule
+\texttt{npm run dev} & Development server \\
+\texttt{npm run dev:clean} & Remove \texttt{.next} cache and start dev \\
+\texttt{npm run build} & Production build \\
+\texttt{npm run docs:pdf} & Build this documentation PDF \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{File and directory reference}
+%----------------------------------------------------------------------
+
+\begin{longtable}{@{}p{5.5cm}p{8cm}@{}}
+\toprule
+\textbf{Path} & \textbf{Description} \\
+\midrule
+\endhead
+\texttt{app/page.tsx} & Main editor page \\
+\texttt{components/EditorLayout.tsx} & Application shell \\
+\texttt{components/ProjectSwitcher.tsx} & Multi-project UI \\
+\texttt{components/LatexEditor.tsx} & Monaco integration \\
+\texttt{components/PdfPreview.tsx} & PDF preview + compile bar \\
+\texttt{lib/store.ts} & Zustand state and actions \\
+\texttt{lib/compiler.ts} & Docker/latexmk execution \\
+\texttt{lib/projects-server.ts} & Project CRUD on disk \\
+\texttt{template/} & Seed AltaCV template \\
+\texttt{data/projects/} & Runtime project storage \\
+\texttt{docker/Dockerfile.texlive} & TeX Live image definition \\
+\bottomrule
+\end{longtable}
+
+%----------------------------------------------------------------------
+\section{Troubleshooting}
+%----------------------------------------------------------------------
+
+\begin{description}[style=nextline, leftmargin=3cm]
+  \item[Static assets 404] Delete \texttt{.next} and run \texttt{npm run dev:clean}. Caused by mixing production build with dev server.
+  \item[Compile fails] Verify Docker is running; rebuild \texttt{resume-texlive:latest}.
+  \item[Slow builds] First compile after Docker start may take 10--30 seconds.
+  \item[Missing packages] Add to Dockerfile via \texttt{tlmgr install}; rebuild image.
+\end{description}
+
+%----------------------------------------------------------------------
+\section{Future enhancements}
+%----------------------------------------------------------------------
+
+Possible extensions (not yet implemented):
+
+\begin{itemize}[noitemsep]
+  \item Git integration per project.
+  \item Collaborative editing (WebSocket).
+  \item Spell-check and LaTeX intellisense in Monaco.
+  \item Custom PDF download name per project in manifest.
+  \item XeLaTeX / LuaLaTeX engine selection.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{License}
+%----------------------------------------------------------------------
+
+\textbf{Educational and non-commercial use only} --- \textbf{not MIT.}
+
+\begin{itemize}[noitemsep]
+  \item Application source: Educational and Non-Commercial Use License (Copyright Varun Sood, 2026). See \texttt{LICENSE}.
+  \item Permitted: personal learning, teaching, student projects.
+  \item Not permitted without permission: commercial sale, SaaS, paid services based on this code.
+  \item AltaCV template: LPPL 1.3c (separate license).
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{License and acknowledgements}
+%----------------------------------------------------------------------
+
+\begin{itemize}[noitemsep]
+  \item Application source: \texttt{LICENSE} (educational, non-commercial).
+  \item AltaCV template: LPPL 1.3c, \url{https://github.com/liantze/AltaCV}.
+  \item UI uses common editor + preview patterns; not an official clone of any commercial product.
+\end{itemize}
+
+\vfill
+\begin{center}
+\small
+\textit{Document generated from the LaTeX Resume Compiler repository.}\\
+\texttt{/home/varun/Documents/workspace/resume\_project}
+\end{center}
+
+\end{document}

@@ -1,0 +1,9 @@
+services:
+  texlive:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.texlive
+    image: resume-texlive:latest
+    volumes:
+      - ./compile-workspace:/project
+    command: ["sleep", "infinity"]

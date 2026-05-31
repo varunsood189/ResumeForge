@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+*.local
+
+# Docker / LaTeX compile workspace
+compile-workspace/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.run.xml
+
+# Personal resume source (use resume.tex in repo; keep varun.tex local only)
+varun.tex
+
+# Generated PDFs (rebuild with `npm run docs:pdf` or Compile in the app)
+docs/*.pdf
+
+# User-created resume projects (default template stays in repo)
+data/projects/*
+!data/projects/manifest.json
+!data/projects/default/
+
+# Logs & debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Testing
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors (optional local settings)
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Vercel
+.vercel

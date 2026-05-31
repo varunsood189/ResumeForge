@@ -1,0 +1,8 @@
+FROM texlive/texlive:latest
+
+# Optional: pre-install extra packages for faster first compile.
+# The base image already includes AltaCV dependencies.
+RUN tlmgr update --self && \
+    tlmgr install latexmk || true
+
+WORKDIR /project
